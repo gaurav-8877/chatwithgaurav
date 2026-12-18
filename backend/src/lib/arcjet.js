@@ -2,7 +2,9 @@ import arcjet, { shield, detectBot, slidingWindow } from "@arcjet/node";
 
 import { ENV } from "./env.js";
 
-const aj = arcjet({
+// No ARCJET_KEY (e.g. a self-hosted deployment without a paid Arcjet account) means no client:
+// constructing arcjet() without a key throws, and the middleware below fails open on purpose.
+const aj = ENV.ARCJET_KEY ? arcjet({
   key: ENV.ARCJET_KEY,
   rules: [
     // Shield protects your app from common attacks e.g. SQL injection
@@ -26,6 +28,6 @@ const aj = arcjet({
       interval: 60,
     }),
   ],
-});
+}) : null;
 
 export default aj;

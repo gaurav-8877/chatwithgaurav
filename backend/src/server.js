@@ -2,6 +2,8 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import path from "path";
 import cors from "cors";
+import fs from "fs";
+import mongoose from "mongoose";
 
 import authRoutes   from "./routes/auth.route.js";
 import messageRoutes from "./routes/message.route.js";
@@ -42,6 +44,23 @@ app.use(cors({
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
 app.use(cookieParser());
+
+// ── Health (used by the container healthcheck and deploy verification) ───────
+// Reads the BUILD_TIME baked into the image and the live Mongo connection state, so a green
+// /api/health proves both a fresh artifact and a working database link.
+app.get("/api/health", (_req, res) => {
+  const db = mongoose.connection.readyState === 1;
+  let builtAt = null;
+  try {
+    builtAt = fs.readFileSync(process.env.BUILD_TIME_FILE || "/app/BUILD_TIME", "utf8").trim();
+  } catch {}
+  res.status(db ? 200 : 503).json({
+    status: db ? "ok" : "degraded",
+    db,
+    builtAt,
+    gitSha: process.env.GIT_SHA || null,
+  });
+});
 
 // ── Routes ───────────────────────────────────────────────────────────────────
 app.use("/api/auth",     authRoutes);

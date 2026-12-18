@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { Mail, Lock, Eye, EyeOff, Loader2, MessageSquare } from "lucide-react";
 import { useAuthStore } from "../store/useAuthStore";
+import { auth } from "../lib/firebase";
 
 export default function LoginPage() {
   const [form,     setForm]     = useState({ email: "", password: "" });
@@ -125,12 +126,14 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Phone login */}
+          {/* Phone login — only when Firebase phone auth is configured */}
+          {auth && (
           <Link to="/phone-auth"
             className="mt-3 w-full flex items-center justify-center gap-2 py-3 rounded-2xl text-sm font-semibold transition-all"
             style={{ background: "rgba(0,168,132,0.12)", color: "#00A884", border: "1px solid rgba(0,168,132,0.25)" }}>
             📱 Continue with Phone (OTP)
           </Link>
+          )}
 
           <div className="flex items-center gap-3 my-5">
             <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.06)" }} />

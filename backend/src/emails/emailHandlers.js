@@ -11,6 +11,10 @@ import { ENV } from "../lib/env.js";
  */
 export const sendWelcomeEmail = async (email, name, clientURL) => {
   try {
+    if (!resendClient) {
+      console.warn("[Email] RESEND_API_KEY not set: welcome email skipped");
+      return { success: false, message: "Email not configured", skipped: true };
+    }
     // Check if email sending is allowed in current environment
     if (!isEmailSendingAllowed(email)) {
       console.warn(
