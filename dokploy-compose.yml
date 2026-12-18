@@ -46,6 +46,12 @@ services:
       - CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET:-}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - FIREBASE_WEB_API_KEY=${FIREBASE_WEB_API_KEY:-}
+      # Outbound SMTP (SES) for password-reset and welcome mail — empty -> mail skipped
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - MAIL_FROM=${MAIL_FROM:-Chatify <sanjay@maysanlabs.com>}
       - GIT_SHA=${GIT_SHA:-}
     depends_on:
       chat-mongo:
