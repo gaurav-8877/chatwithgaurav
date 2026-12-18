@@ -34,20 +34,21 @@ Runtime secrets live in the **Dokploy env block** for the `chatwithgaurav` compo
 - `JWT_SECRET` — signs the `jwt` httpOnly session cookie. Rotating it logs every user out.
 - `CLIENT_URL=https://chatwithgaurav.maysanlabs.com` — CORS allow-list for HTTP and Socket.IO.
 
-## Optional integrations (all OFF — the backend degrades cleanly)
+## Integrations — supplied by the owner (Gaurav's app config), enabled 2026-12-18
 
-The upstream app assumes Render + paid SaaS keys. Without them:
+| Variable | State | Notes |
+|---|---|---|
+| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | **ON**, verified | Profile-picture upload through `PUT /api/auth/update-profile` returned a `res.cloudinary.com/dvw2rx6q1/...` URL. Also used for chat images and group avatars. |
+| `ARCJET_KEY` (`ARCJET_ENV=production`) | **ON**, verified for external traffic | Rate limit 100/min + bot detection + shield on `/api/auth/*`. Node adapter reads the client IP from Traefik's `X-Forwarded-For`; requests originating on this host (QA probes, curl) carry a private source IP so Arcjet logs `Client IP address is missing` and the middleware fails open — that is expected, external requests (checked via an outside fetcher) do not produce the warning. |
+| `RESEND_API_KEY`, `EMAIL_FROM=onboarding@resend.dev`, `EMAIL_FROM_NAME=Gaurav` | **key valid, delivery limited** | Resend's test sender can only deliver to the Resend account owner (`gv88877@gmail.com`); signup welcome mail to any other address fails with 403 `validation_error` and is caught (`.catch`) so signup still returns 201. A verified sending domain is needed for real recipients. |
+| `MONGO_URI` (owner's Atlas `cluster0.01zjnqa.mongodb.net`) | **NOT used** | `querySrv ENOTFOUND _mongodb._tcp.cluster0.01zjnqa.mongodb.net` from this host — the cluster does not exist / does not resolve. The stack keeps its own `chat-mongo`. |
+| `JWT_SECRET` | **kept ours** | The supplied value (`hello`) is guessable and the site is public — a forged cookie would be account takeover. The generated 48-byte secret stays. |
+| `CLIENT_URL`, `NODE_ENV` | **kept ours** | `https://chatwithgaurav.maysanlabs.com` and `production`; `http://localhost:5173` / `development` would break CORS and cookies on the live site. |
+| `ANTHROPIC_API_KEY` | OFF | `/api/messages/ai` uses the built-in rule-based reply generator. |
+| `FIREBASE_WEB_API_KEY` + `VITE_FIREBASE_*` | OFF | Phone OTP login disabled; its link is hidden on the login page. |
 
-| Variable | Behaviour when empty |
-|---|---|
-| `ARCJET_KEY` | `arcjetProtection` is a pass-through (no bot filter / rate limit). |
-| `RESEND_API_KEY` | Welcome email is skipped (`sendWelcomeEmail` logs and returns). |
-| `CLOUDINARY_*` | Profile-picture / image uploads fail at the Cloudinary call; text chat works. |
-| `ANTHROPIC_API_KEY` | `/api/messages/ai` uses the built-in rule-based reply generator. |
-| `FIREBASE_WEB_API_KEY` + `VITE_FIREBASE_*` | Phone OTP login is disabled and its link is hidden on the login page. |
-
-To enable any of them: add the server-side var(s) to the Dokploy env block and redeploy. For Firebase
-phone auth the `VITE_FIREBASE_*` build args must also be passed to the frontend build.
+All applied secrets are in the Dokploy env block, mirrored at `/opt/data/state/chatwithgaurav/env`
+(0600) and in the Maysan OS vault (Cloudinary, Resend, Arcjet rows added; verify: 3/3 match).
 
 ## Health and verification
 
