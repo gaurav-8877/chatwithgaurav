@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Mail, Lock, Eye, EyeOff, Loader2, MessageSquare } from "lucide-react";
 import { useAuthStore } from "../store/useAuthStore";
 import { auth } from "../lib/firebase";
@@ -8,6 +8,7 @@ export default function LoginPage() {
   const [form,     setForm]     = useState({ email: "", password: "" });
   const [showPass, setShowPass] = useState(false);
   const { login, isLoggingIn }  = useAuthStore();
+  const navigate                = useNavigate();
 
   const change = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
   const submit = async (e) => { e.preventDefault(); await login(form); };
@@ -100,7 +101,8 @@ export default function LoginPage() {
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="text-xs font-semibold" style={{ color: "#A1A1AA" }}>Password</label>
-                <button type="button" className="text-xs transition-colors"
+                <button type="button" onClick={() => navigate("/forgot-password")}
+                  className="text-xs transition-colors hover:text-white"
                   style={{ color: "#6D5DFC" }}>Forgot password?</button>
               </div>
               <div className="relative">

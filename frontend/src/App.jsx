@@ -9,6 +9,8 @@ import ChatPage      from "./pages/ChatPage";
 import LoginPage     from "./pages/LoginPage";
 import SignUpPage    from "./pages/SignUpPage";
 import PhoneAuthPage from "./pages/PhoneAuthPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import PageLoader    from "./components/PageLoader";
 import { CallOverlay, IncomingCallBanner } from "./components/CallOverlay";
 
@@ -37,6 +39,8 @@ export default function App() {
         <Route path="/login"      element={!authUser ? <LoginPage />    : <Navigate to="/" />} />
         <Route path="/signup"     element={!authUser ? <SignUpPage />   : <Navigate to="/" />} />
         <Route path="/phone-auth" element={!authUser ? <PhoneAuthPage />: <Navigate to="/" />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password"  element={<ResetPasswordPage />} />
       </Routes>
 
       {/* Global call UI */}

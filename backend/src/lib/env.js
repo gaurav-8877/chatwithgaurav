@@ -16,4 +16,10 @@ export const ENV = {
   ARCJET_ENV: process.env.ARCJET_ENV,
   ANTHROPIC_API_KEY:    process.env.ANTHROPIC_API_KEY,
   FIREBASE_WEB_API_KEY: process.env.FIREBASE_WEB_API_KEY,
+  // Outbound SMTP (Amazon SES on the Maysan box) — used for password-reset mail
+  SMTP_HOST: process.env.SMTP_HOST,
+  SMTP_PORT: process.env.SMTP_PORT,
+  SMTP_USER: process.env.SMTP_USER,
+  SMTP_PASS: process.env.SMTP_PASS,
+  MAIL_FROM: process.env.MAIL_FROM,
 };

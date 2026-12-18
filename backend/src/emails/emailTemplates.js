@@ -1,3 +1,31 @@
+export function createPasswordResetEmailTemplate(name, resetURL) {
+  const safeName = String(name).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  return `
+  <!DOCTYPE html>
+  <html lang="en">
+  <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset your Chatify password</title></head>
+  <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f5f5f5;">
+    <div style="background: linear-gradient(to right, #6D5DFC, #8B5CF6); padding: 28px; text-align: center; border-radius: 12px 12px 0 0;">
+      <h1 style="color: white; margin: 0; font-size: 24px; font-weight: 600;">Reset your password</h1>
+    </div>
+    <div style="background-color: #ffffff; padding: 32px; border-radius: 0 0 12px 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+      <p style="font-size: 16px;"><strong>Hello ${safeName},</strong></p>
+      <p>We received a request to reset the password for your Chatify account. Click the button below to choose a new one. This link is valid for 30 minutes and can be used only once.</p>
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="${resetURL}" style="background: linear-gradient(to right, #6D5DFC, #8B5CF6); color: white; text-decoration: none; padding: 12px 30px; border-radius: 50px; font-weight: 600; display: inline-block;">Reset password</a>
+      </div>
+      <p style="font-size: 13px; color: #666;">Or paste this link into your browser:<br><a href="${resetURL}" style="color: #6D5DFC; word-break: break-all;">${resetURL}</a></p>
+      <p style="margin-top: 24px; font-size: 13px; color: #666;">If you did not request this, you can safely ignore this email — your password will not change.</p>
+      <p style="margin-top: 24px; margin-bottom: 0;">Best regards,<br>The Chatify Team</p>
+    </div>
+    <div style="text-align: center; padding: 16px; color: #999; font-size: 12px;">
+      <p>Sent from chatwithgaurav.maysanlabs.com</p>
+    </div>
+  </body>
+  </html>`;
+}
+
 export function createWelcomeEmailTemplate(name, clientURL) {
   return `
   <!DOCTYPE html>

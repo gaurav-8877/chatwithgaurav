@@ -1,4 +1,6 @@
 import { sendWelcomeEmail }      from "../emails/emailHandlers.js";
+import { sendPasswordResetEmail } from "../emails/emailHandlers.js";
+import crypto                     from "crypto";
 import { generateToken }          from "../lib/utils.js";
 import { verifyFirebaseIdToken }  from "../lib/firebaseVerify.js";
 import User                       from "../models/User.js";
@@ -385,6 +387,63 @@ export const phoneLogin = async (req, res) => {
     });
   } catch (error) {
     console.error("phoneLogin:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+/* ── Forgot password ─────────────────────────────────────────────────────── */
+const hashResetToken = (token) => crypto.createHash("sha256").update(String(token)).digest("hex");
+
+export const forgotPassword = async (req, res) => {
+  try {
+    const email = String(req.body?.email || "").trim().toLowerCase();
+    if (!email) return res.status(400).json({ message: "Email is required" });
+
+    const user = await User.findOne({ email });
+    if (user) {
+      const rawToken = crypto.randomBytes(32).toString("hex");
+      user.passwordResetToken   = hashResetToken(rawToken);
+      user.passwordResetExpires = new Date(Date.now() + 30 * 60 * 1000);
+      await user.save();
+
+      const resetURL = `${ENV.CLIENT_URL}/reset-password?token=${rawToken}`;
+      await sendPasswordResetEmail(user.email, user.fullName, resetURL);
+    }
+
+    // Same response whether or not the account exists — no email enumeration.
+    res.status(200).json({ message: "If an account exists for that email, a reset link has been sent." });
+  } catch (error) {
+    console.error("forgotPassword:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+/* ── Reset password ──────────────────────────────────────────────────────── */
+export const resetPassword = async (req, res) => {
+  try {
+    const { token, password } = req.body || {};
+    if (!token || !password)
+      return res.status(400).json({ message: "Token and new password are required" });
+    if (password.length < 6)
+      return res.status(400).json({ message: "Password must be at least 6 characters" });
+
+    const user = await User.findOne({
+      passwordResetToken:   hashResetToken(token),
+      passwordResetExpires: { $gt: new Date() },
+    }).select("+passwordResetToken +passwordResetExpires");
+
+    if (!user)
+      return res.status(400).json({ message: "This reset link is invalid or has expired. Please request a new one." });
+
+    const salt = await bcrypt.genSalt(10);
+    user.password             = await bcrypt.hash(password, salt);
+    user.passwordResetToken   = null;
+    user.passwordResetExpires = null;
+    await user.save();
+
+    res.status(200).json({ message: "Password updated. You can now sign in." });
+  } catch (error) {
+    console.error("resetPassword:", error);
     res.status(500).json({ message: "Internal server error" });
   }
 };

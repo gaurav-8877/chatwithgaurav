@@ -20,6 +20,17 @@ const userSchema = new mongoose.Schema(
       required: true,
       minlength: 6,
     },
+    // ── Password reset (single-use, hashed, 30-minute expiry) ─────────────
+    passwordResetToken: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    passwordResetExpires: {
+      type: Date,
+      default: null,
+      select: false,
+    },
     profilePic: {
       type: String,
       default: "",

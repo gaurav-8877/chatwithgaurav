@@ -6,6 +6,8 @@ import {
   searchUsers, updateLastSeen,
   getCallHistory, recordCall,
   phoneLogin,
+  forgotPassword,
+  resetPassword,
 } from "../controllers/auth.controller.js";
 import { protectRoute } from "../middleware/auth.middleware.js";
 import { arcjetProtection } from "../middleware/arcjet.middleware.js";
@@ -18,6 +20,8 @@ router.use(arcjetProtection);
 router.post("/signup",       signup);
 router.post("/login",        login);
 router.post("/phone-login",  phoneLogin);   // Firebase Phone Auth
+router.post("/forgot-password", forgotPassword);
+router.post("/reset-password",  resetPassword);
 router.post("/logout", protectRoute, logout);
 
 // Auth check
